@@ -7,9 +7,8 @@
 3. La ley de Little N=X·R se cumple como podemos ver  (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T185000Z_C01_observar.txt`): N1 = 4.6·0.2102 = 0.97 ≈ 1.0; N2 = 8.1·0.2440 = 1.98 ≈ 2.0; N8 = 7.4·1.0429 = 7.72 ≈ 7.7. La concurrencia efectiva coincide con las sesiones, pero en N8 esa concurrencia es principalmente cola.
 
 ## Parte C · C03 · Literales y análisis completos
-1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).
-2. ¿Por qué FORCE es un puente y no la solución? ¿Qué ve el DBA en V$SQL que lo delata (FORCE_MATCHING_SIGNATURE)?
-
+1. Con literales obtuve 5056 hard parses, 4590 ms totales y 0.918 ms/ficha en 5000 llamadas, con 1296 cursores en shared pool (evidencias: `docs/bitacora/lab7/evidencia/casos/20261201T192336Z_C03_solucionar.txt`, `.../20261201T192401Z_C03_validar.txt`). Con variables de enlace (BIND): 31 hard parses, 320 ms y 0.064 ms/ficha, con 1 cursor. Con `CURSOR_SHARING=FORCE`: 31 hard parses, 400 ms y 0.08 ms/ficha; Oracle reescribió el literal como `:"SYS_B_0"` y quedó 1 SQL con 5000 ejecuciones (evidencia: `.../20261201T193721Z_C03_observar.txt`).
+2. FORCE es un puente, no la solución: reduce hard parses reescribiendo literales, pero aplica a todos los literales de la sesión/PDB, puede quitar selectividad útil al optimizador y oculta el defecto de la aplicación. En `V$SQL` el DBA lo delata por `FORCE_MATCHING_SIGNATURE`: en mi diagnóstico una misma firma (14573098645096361820) tenía 820 SQL_ID distintos con 820 ejecuciones, señal de textos iguales salvo literales (evidencias: `.../20261201T192254Z_C03_diagnosticar.txt`, `.../20261201T193721Z_C03_observar.txt`).
 ## Parte C · C04 · El informe que se desborda a TEMP
 1. Bloques de TEMP, tipo de pasada y tiempo del informe antes y después. ¿Qué hacía el disparador de logon?
 2. ¿Por qué el TOP 100 cabe en memoria y el informe completo no?
