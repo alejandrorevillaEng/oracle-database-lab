@@ -1,18 +1,10 @@
 # Laboratorio 7 · Respuestas · E054
 
-<!--
-CÓMO SE RELLENA
-- Copia este archivo como docs/bitacora/lab7-respuestas.md y pon tu código en el título.
-- Responde con TUS números: cada respuesta cita el archivo de evidencia de donde sale (docs/bitacora/lab7/evidencia/...).
-  Una cifra sin evidencia no puntúa. Las cifras del PPTX son de referencia: las tuyas serán parecidas, no iguales.
-- 3 a 6 líneas por pregunta. No pegues salidas enteras: el archivo de evidencia ya las tiene.
-- No borres los títulos: scripts/lab7/09-verificacion-final.sh comprueba que están todos.
--->
 
 ## Parte B · C01 · Más sesiones no es más rendimiento
-1. ¿Cuántas llamadas por segundo y qué p95 tuviste con 1, 2 y 8 sesiones? ¿Qué número de sesiones recomiendas y por qué?
-2. ¿Qué evento domina con 8 sesiones y qué significa en Oracle Free?
-3. Comprueba la ley de Little (N = X · R) con tus tres medidas.
+1. Con 1 sesión obtuve 4.6 llamadas/s y p95 288.6 ms; con 2 sesiones obtuve 8.1 llamadas/s y p95 320 ms; con 8 sesiones, conseguí 7.4 llamadas/s y p95 1688.0 ms (evidencias: `docs/bitacora/lab7/evidencia/casos/20261130T194940Z_C01_entender.txt`, `.../20261201T184906Z_C01_validar.txt`, `.../20261201T185000Z_C01_observar.txt`). Recomiendo 2 sesiones porque coincide con `CPU_COUNT=2`: mantiene el mayor throughput con latencia baja; con 8 no suben las llamadas/s y el p95 se dispara por cola.
+2. Con 8 sesiones domina `resmgr:cpu quantum` con 246 muestras (71.9%), frente a 96 muestras ON CPU (28.1%), con AAS 8.2 sobre `CPU_COUNT=2` (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T184216Z_C01_diagnosticar.txt`). En Oracle Free significa que el Resource Manager limita la instancia a 2 CPU y las sesiones extra esperan turno de CPU, no hacen trabajo útil.
+3. La ley de Little N=X·R se cumple como podemos ver  (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T185000Z_C01_observar.txt`): N1 = 4.6·0.2102 = 0.97 ≈ 1.0; N2 = 8.1·0.2440 = 1.98 ≈ 2.0; N8 = 7.4·1.0429 = 7.72 ≈ 7.7. La concurrencia efectiva coincide con las sesiones, pero en N8 esa concurrencia es principalmente cola.
 
 ## Parte C · C03 · Literales y análisis completos
 1. Análisis completos y tiempo con literales, con variables de enlace y con CURSOR_SHARING = FORCE (tus cifras).
