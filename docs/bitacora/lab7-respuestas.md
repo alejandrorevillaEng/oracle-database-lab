@@ -14,8 +14,8 @@
 2. El TOP 100 cabe en memoria porque solo conserva las primeras 100 filas mediante una ordenación TOP-N, mientras que el informe completo debe ordenar el millón de pedidos. Por eso el TOP 100 quedó en estado `OPTIMAL`, sin TEMP, y fue mucho más rápido (190 ms frente a 4220 ms del informe heredado) (evidencia: `docs/bitacora/lab7/evidencia/casos/20261203T163004Z_C04_observar.txt`).
 
 ## Parte D · C07 · EXPLAIN PLAN frente al plan real
-1. Copia el predicado que delata el problema en el plan real y explica de dónde sale.
-2. Lecturas y p95 de V1 y V2. ¿Por qué EXPLAIN PLAN no lo vio?
+1. El predicado problemático del plan real fue `filter(TO_NUMBER("CODIGO_POSTAL")=:B1)`. La aplicación enviaba el código postal como número, pero la columna era texto; Oracle convirtió la columna para comparar y no pudo usar el índice `IX_T6_PED_CP`, por lo que hizo un `TABLE ACCESS FULL` (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T165426Z_C07_diagnosticar.txt`).
+2. V1 realizó 5228 lecturas por búsqueda y tuvo p95 de 87.8 ms. V2 realizó 95 lecturas y tuvo p95 de 2.4 ms porque usó `INDEX RANGE SCAN` sobre `IX_T6_PED_CP` (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T165641Z_C07_validar.txt`). `EXPLAIN PLAN` no vio el problema porque no ejecuta la consulta ni conoce el tipo/valor real del bind; el plan real (`DISPLAY_CURSOR`) sí mostró la conversión implícita.
 
 ## Parte D · C08 · E-Rows frente a A-Rows
 1. Estimación y filas reales antes y después del grupo de columnas. ¿En qué línea del plan se separan por primera vez?
