@@ -22,8 +22,8 @@
 2. El optimizador multiplicaba las selectividades de `CIUDAD` y `COMUNIDAD` suponiendo que eran independientes. En realidad las columnas están correlacionadas; por eso subestimaba las combinaciones. El grupo de columnas `(CIUDAD, COMUNIDAD)` registra su distribución conjunta y mejora la estimación (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T170217Z_C08_observar.txt`).
 
 ## Parte E · C12 · Estadísticas obsoletas
-1. Filas según las estadísticas y reales; método de unión y lecturas antes y después.
-2. ¿Por qué la tarea automática no lo habría arreglado a tiempo? ¿Quién debe recoger y cuándo?
+1. Las estadísticas indicaban 100 filas, pero `CARRITO` tenía 200100 reales y estaba marcada como `STALE=YES`. Antes se usaba `NESTED LOOPS` y el informe hacía 212373 lecturas lógicas. Después de recoger estadísticas, pasó a `HASH JOIN` y bajó a 5907 lecturas (evidencias: `docs/bitacora/lab7/evidencia/casos/20261201T170520Z_C12_diagnosticar.txt`, `.../20261201T170644Z_C12_validar.txt`).
+2. La tarea automática no lo habría arreglado a tiempo porque solo recoge estadísticas durante la ventana nocturna de mantenimiento; una carga a las 03:00 puede quedar obsoleta hasta la siguiente ventana. El proceso que realiza la carga debe ejecutar `DBMS_STATS.GATHER_TABLE_STATS` al terminar y comprobar `STALE_STATS`, `DBA_TAB_MODIFICATIONS` y E-Rows frente a A-Rows (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T170730Z_C12_observar.txt`).
 
 ## Parte E · C13 · El ciclo de estadísticas con red
 1. Describe el ciclo que seguiste (pendientes, probar, publicar, restaurar, bloquear) con la vista que comprueba cada paso.
