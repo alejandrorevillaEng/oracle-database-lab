@@ -26,8 +26,8 @@
 2. La tarea automática no lo habría arreglado a tiempo porque solo recoge estadísticas durante la ventana nocturna de mantenimiento; una carga a las 03:00 puede quedar obsoleta hasta la siguiente ventana. El proceso que realiza la carga debe ejecutar `DBMS_STATS.GATHER_TABLE_STATS` al terminar y comprobar `STALE_STATS`, `DBA_TAB_MODIFICATIONS` y E-Rows frente a A-Rows (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T170730Z_C12_observar.txt`).
 
 ## Parte E · C13 · El ciclo de estadísticas con red
-1. Describe el ciclo que seguiste (pendientes, probar, publicar, restaurar, bloquear) con la vista que comprueba cada paso.
-2. ¿Qué error obtuviste al recoger sobre estadísticas bloqueadas y cómo se recoge si de verdad hace falta?
+1. Primero comprobé las modificaciones con `DBA_TAB_MODIFICATIONS` y vi `STALE=YES`. Después puse `PUBLISH=FALSE`, recogí estadísticas pendientes y las probé solo en mi sesión con `OPTIMIZER_USE_PENDING_STATISTICS=TRUE`; la estimación fue 185277, igual que las filas reales. Finalmente publiqué con `DBMS_STATS.PUBLISH_PENDING_STATS` y dejé `PUBLISH=TRUE`. El historial y cada paso se comprobaron con `DBA_TAB_PENDING_STATS`, `DBA_TAB_STATISTICS` y `DBA_TAB_STATS_HISTORY` (evidencias: `docs/bitacora/lab7/evidencia/casos/20261203T171202Z_C13_diagnosticar.txt`, `.../20261203T171321Z_C13_solucionar.txt`, `.../20261203T171346Z_C13_observar.txt`).
+2. Al intentar recoger estadísticas con la tabla bloqueada obtuve `ORA-20005: object statistics are locked`. Se desbloquea con `DBMS_STATS.UNLOCK_TABLE_STATS`; si fuera imprescindible recogerlas manteniendo el bloqueo, se usaría `DBMS_STATS.GATHER_TABLE_STATS(..., force=>TRUE)` como decisión consciente (evidencia: `docs/bitacora/lab7/evidencia/casos/20261203T171346Z_C13_observar.txt`).
 
 ## Parte E · C14 · El índice invisible
 1. Lecturas por apertura del panel antes y después. ¿Cómo probaste el índice sin que lo viera nadie más?
