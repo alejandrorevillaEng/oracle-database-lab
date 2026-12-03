@@ -18,8 +18,8 @@
 2. V1 realizó 5228 lecturas por búsqueda y tuvo p95 de 87.8 ms. V2 realizó 95 lecturas y tuvo p95 de 2.4 ms porque usó `INDEX RANGE SCAN` sobre `IX_T6_PED_CP` (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T165641Z_C07_validar.txt`). `EXPLAIN PLAN` no vio el problema porque no ejecuta la consulta ni conoce el tipo/valor real del bind; el plan real (`DISPLAY_CURSOR`) sí mostró la conversión implícita.
 
 ## Parte D · C08 · E-Rows frente a A-Rows
-1. Estimación y filas reales antes y después del grupo de columnas. ¿En qué línea del plan se separan por primera vez?
-2. ¿Por qué el optimizador multiplicaba mal las dos selectividades?
+1. Antes del grupo de columnas, la estimación de clientes era 3 y las filas reales eran 56. En el plan, la primera separación aparece en la línea 3, `TABLE ACCESS BY INDEX ROWID BATCHED` sobre `CLIENTE`: E-Rows=3 frente a A-Rows=56. Después de crear las estadísticas extendidas, la estimación pasó a 50 y las filas reales siguieron siendo 56 (evidencias: `docs/bitacora/lab7/evidencia/casos/20261201T170102Z_C08_diagnosticar.txt`, `.../20261201T170123Z_C08_solucionar.txt`).
+2. El optimizador multiplicaba las selectividades de `CIUDAD` y `COMUNIDAD` suponiendo que eran independientes. En realidad las columnas están correlacionadas; por eso subestimaba las combinaciones. El grupo de columnas `(CIUDAD, COMUNIDAD)` registra su distribución conjunta y mejora la estimación (evidencia: `docs/bitacora/lab7/evidencia/casos/20261201T170217Z_C08_observar.txt`).
 
 ## Parte E · C12 · Estadísticas obsoletas
 1. Filas según las estadísticas y reales; método de unión y lecturas antes y después.
