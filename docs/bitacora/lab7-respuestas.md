@@ -66,5 +66,7 @@
 - **Prevención (qué evitaría que se repita):** controlar cambios de parámetros con revisión, comparar `V$SYSTEM_PARAMETER`/`V$SPPARAMETER` y registrar cualquier cambio de configuración.
 
 ## Parte H · Reflexión
-1. De todo el laboratorio, ¿qué cambio dio más mejora por menos riesgo? Justifícalo con tus números.
-2. Un caso no evaluable (sin ★) que hayas hecho y qué aprendiste de él (opcional, cuenta para la certificación).
+- C17: corregir el tipo del parámetro en la aplicación.
+- p95: 154,8 ms → 1,03 ms.
+- Lecturas: 5261 → 108.
+- No se cambiaron índices ni estadísticas.
