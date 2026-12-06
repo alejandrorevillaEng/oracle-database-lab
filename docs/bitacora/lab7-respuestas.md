@@ -38,8 +38,8 @@
 2. ASH mostró el SQL de la web y esperas `ON CPU`/`resmgr:cpu quantum`; AWR identificó el SQL con más tiempo y ADDM cuantificó el SQL principal y la limitación de CPU. No podían explicar por sí solos que la causa concreta fuera la conversión implícita de tipos; eso se confirmó con el plan real y `filter(TO_NUMBER("CODIGO_POSTAL")=:B1)`. El único cambio fue desplegar `BUSCAR_CP_V2`, pasando el código postal como `VARCHAR2` mediante `TO_CHAR(:cp)`, sin cambiar índices ni estadísticas (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T113343Z_C17_diagnosticar.txt`).
 
 ## Parte F · C18 · SQL Plan Management
-1. PLAN_HASH_VALUE y lecturas del lunes, del martes y con la línea base.
-2. ¿Qué hizo la evolución con el plan nuevo y por qué? ¿Qué queda pendiente para que no vuelva a pasar?
+1. El lunes se utilizó el `PLAN_HASH_VALUE 1767728868`, con 194 lecturas por ejecución. El martes cambió al plan `2571571058`, con 5227 lecturas por ejecución. Tras cargar desde AWR la línea base aceptada, volvió el plan `1767728868` y bajó a 190 lecturas por ejecución (evidencias: `docs/bitacora/lab7/evidencia/casos/20261206T114653Z_C18_entender.txt`, `.../20261206T114745Z_C18_solucionar.txt`, `.../20261206T114815Z_C18_validar.txt`).
+2. La evolución comparó el plan nuevo con el plan base y no aceptó el nuevo porque no superó el criterio de beneficio. La línea base protege el plan probado aunque las estadísticas del martes sigan sin histograma. Queda pendiente corregir la causa raíz: recoger estadísticas con un `METHOD_OPT` que conserve el histograma de `ESTADO` y revisar las preferencias para que la tarea nocturna no lo elimine (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T114817Z_C18_observar.txt`).
 
 ## Parte G · Incidente 1 · INC-6NN
 - **Síntoma (con números):**
