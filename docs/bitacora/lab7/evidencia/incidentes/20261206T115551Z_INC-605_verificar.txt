@@ -1,0 +1,10 @@
+== EVIDENCIA alumno=E054 hora=2026-12-06T11:55:51Z origen=t6/INC-605_verificar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-11-30T18:43:25 scn=7720579
+== INC-605 · verificar · alumno E054 · semilla 54
+
+Session altered.
+
+OK    Incidente INC-605 roto para E054 (semilla 54) el 2026-12-06 11:51 · cesta con 204000 filas nuevas
+FALLO Estadísticas de CESTA: 100 filas frente a 204100 reales
+FALLO El informe une con HASH JOIN (sin bucles anidados por cada cesta)
+INFO  Estadísticas de CESTA bloqueadas ahora: ALL (válido si están al día; justifícalo en la bitácora)

@@ -1,0 +1,17 @@
+== EVIDENCIA alumno=E054 hora=2026-12-06T11:52:08Z origen=t6/top
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-11-30T18:43:25 scn=7719887
+== Top 10 sentencias por elapsed (filtro: -) ==
+
+SQL_ID         PLAN_HASH       EJEC SEG_TOTAL    MS_EJEC  GETS_EJEC FILAS_EJEC TEXTO
+------------- ---------- ---------- --------- ---------- ---------- ---------- ------------------------------------------
+2wrx8j13jq2da 1035334878        581       4.5        7.8         28          3 select t.obj#, t.dataobj#, t.part#, t.hibo
+4zxrh77d4v3vj 1738720349       6556       2.0        0.3          0          0 SELECT idx_objn, nvl(idx_objd, 0), idx_bas
+2sxqgx5hx76qr 3312420081       5721       2.0        0.3          3         15 select /*+ rule */ bucket, endpoint, col#,
+fprubt9jp5phs   51708485         79       1.8       22.7          3          1  update atsk$_schedule_control set mrct_ta
+0c193fvpfa1hu          0          1       1.5     1498.7      67622          1 INSERT INTO t6.c18_snap VALUES ('LUNES_INI
+0ht96769hzg3b 2327803816          1       1.2     1152.7       3307          1 select /*+ opt_param('_optimizer_use_auto_
+c3zymn7x3k6wy 3446064519        591       1.1        1.9         24          4 select obj#, dataobj#, part#, hiboundlen,
+00t1jxa7jzjh8          0       1537       0.8        0.5          6          1 declare active_pid NUMBER; active_part_rc
+gg4269s70kbra 3526770254       3829       0.8        0.2          5          1 select /*+ rule */ t.ts#,t.file#,t.block#,
+ajyuz252n1fu6 3765558045       2961       0.7        0.2          5         17 select name,intcol#,segcol#,type#,length,n
+-- Siguiente paso: «t6 plan SQL_ID» para ver el plan real de la que más pesa.

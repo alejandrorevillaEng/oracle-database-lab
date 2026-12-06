@@ -1,0 +1,102 @@
+== EVIDENCIA alumno=E054 hora=2026-12-06T11:33:43Z origen=t6/C17_diagnosticar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-11-30T18:43:25 scn=7706876
+
+==================== 1 · ASH: muestras de la web en los últimos 10 minutos, por acción, SQL y evento ====================
+[DBA] 
+[DBA] SYS> ALTER SESSION SET CONTAINER = FREEPDB1;
+[DBA] 
+[DBA] Session altered.
+[DBA] 
+[DBA] SYS> SET ECHO OFF
+[DBA] 
+[DBA] ACTION     SQL_ID        EVENTO                     MUESTRAS
+[DBA] ---------- ------------- ------------------------ ----------
+[DBA] C17_V1     0dbx7196jdajy ON CPU                          243
+[DBA] C17_V1     0dbx7196jdajy resmgr:cpu quantum               51
+[DBA] C17_V1     4hyvggxmf6usw resmgr:cpu quantum               33
+[DBA] C17_V1     b881wb311grva resmgr:cpu quantum                1
+[DBA] C17_V1     4hyvggxmf6usw ON CPU                            1
+[DBA] 
+[DBA] 5 rows selected.
+[DBA] 
+
+==================== 2 · AWR: las sentencias con más tiempo en el intervalo 38 → 39 (deltas) ====================
+[DBA] 
+[DBA] SYS> ALTER SESSION SET CONTAINER = FREEPDB1;
+[DBA] 
+[DBA] Session altered.
+[DBA] 
+[DBA] SYS> SET ECHO OFF
+[DBA] 
+[DBA] SQL_ID         PLAN_HASH       EJEC        SEG  GETS_EJEC TEXTO
+[DBA] ------------- ---------- ---------- ---------- ---------- ------------------------------------------
+[DBA] 4hyvggxmf6usw          0          3      296.5    5401329 DECLARE fin TIMESTAMP := SYSTIMESTAMP + NU
+[DBA] 0dbx7196jdajy 2571571058       3074      287.3       5261 SELECT /*+ t6_cp_v1 */ COUNT(*), SUM(IMPOR
+[DBA] b881wb311grva          0       3095          1          1 INSERT INTO T6.APP_LOG (ETQ, MS) VALUES (:
+[DBA] bxu1s25bf60rv          0          1         .4      14039 begin prvt_hdm.execute_manual_actions( :db
+[DBA] 
+[DBA] 4 rows selected.
+[DBA] 
+
+==================== 3 · ADDM del intervalo 38 → 39 (solo los hallazgos y las recomendaciones) ====================
+[DBA] Total database time was 331 seconds.
+[DBA] The average number of active sessions was 2.69.
+[DBA] Summary of Findings
+[DBA] 1  Top SQL Statements               2.69 | 100           2
+[DBA] 2  Resource Manager CPU Throttling  .7 | 25.89           2
+[DBA] 3  PL/SQL Execution                 .54 | 20             1
+[DBA] Finding 1: Top SQL Statements
+[DBA] Impact is 2.71 active sessions, 100% of total activity.
+[DBA]    Recommendation 1: SQL Tuning
+[DBA]       Run SQL Tuning Advisor on the SELECT statement with SQL_ID
+[DBA]       SQL statement with SQL_ID "0dbx7196jdajy" was executed 3074 times and
+[DBA]    Recommendation 2: SQL Tuning
+[DBA]       SQL statement with SQL_ID "4hyvggxmf6usw" was executed 3 times and had
+[DBA] Finding 2: Resource Manager CPU Throttling
+[DBA] Impact is .7 active sessions, 25.89% of total activity.
+[DBA]    Recommendation 1: Database Configuration
+[DBA]    Recommendation 2: Database Configuration
+[DBA]       Impact is .7 active sessions, 25.89% of total activity.
+[DBA] Finding 3: PL/SQL Execution
+[DBA] Impact is .54 active sessions, 20% of total activity.
+[DBA]    Recommendation 1: SQL Tuning
+
+==================== 4 · El plan REAL del SQL que señalan ASH, AWR y ADDM: mira los predicados ====================
+[DBA] 
+[DBA] SYS> ALTER SESSION SET CONTAINER = FREEPDB1;
+[DBA] 
+[DBA] Session altered.
+[DBA] 
+[DBA] SYS> SET SERVEROUTPUT OFF LINESIZE 160
+[DBA] SYS> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(
+[DBA]   2    (SELECT sql_id FROM v$sql WHERE sql_text LIKE 'SELECT /*+ t6_cp_v1 */%' AND ROWNUM = 1), NULL, 'TYPICAL -BYTES -NOTE -HINT_REPORT'));
+[DBA] 
+[DBA] PLAN_TABLE_OUTPUT
+[DBA] ------------------------------------------------------------------------------------------------------------------------------------------------------
+[DBA] SQL_ID  0dbx7196jdajy, child number 0
+[DBA] -------------------------------------
+[DBA] SELECT /*+ t6_cp_v1 */ COUNT(*), SUM(IMPORTE) FROM T6.PEDIDO WHERE
+[DBA] CODIGO_POSTAL = :B1
+[DBA] 
+[DBA] Plan hash value: 2571571058
+[DBA] 
+[DBA] ---------------------------------------------------------------------
+[DBA] | Id  | Operation          | Name   | Rows  | Cost (%CPU)| Time     |
+[DBA] ---------------------------------------------------------------------
+[DBA] |   0 | SELECT STATEMENT   |        |       |  1449 (100)|          |
+[DBA] |   1 |  SORT AGGREGATE    |        |     1 |            |          |
+[DBA] |*  2 |   TABLE ACCESS FULL| PEDIDO |    91 |  1449   (1)| 00:00:01 |
+[DBA] ---------------------------------------------------------------------
+[DBA] 
+[DBA] Predicate Information (identified by operation id):
+[DBA] ---------------------------------------------------
+[DBA] 
+[DBA]    2 - filter(TO_NUMBER("CODIGO_POSTAL")=:B1)
+[DBA] 
+[DBA] 20 rows selected.
+[DBA] 
+[DBA] SYS> EXIT
+
+-- Lectura: TABLE ACCESS FULL con filter(TO_NUMBER("CODIGO_POSTAL")=:B1). La V1 pasa un NUMBER contra una columna
+
+-- VARCHAR2: Oracle convierte la COLUMNA en cada fila y el índice IX_T6_PED_CP no se puede usar (como en C07).

@@ -1,0 +1,60 @@
+== EVIDENCIA alumno=E054 hora=2026-12-06T11:26:38Z origen=t6/C14_diagnosticar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-11-30T18:43:25 scn=7703689
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET LINESIZE 170
+SYS@FREE> SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR(
+  2    (SELECT sql_id FROM v$sql WHERE sql_text LIKE 'SELECT /*+ t6_c14_panel */%' AND ROWNUM = 1), NULL, 'TYPICAL -NOTE -HINT_REPORT'));
+
+PLAN_TABLE_OUTPUT
+------------------------------------------------------------------------------------------------------------------------------------------------------
+SQL_ID  9babjv8yq8ru3, child number 1
+
+BEGIN DBMS_OUTPUT.GET_LINES(:LINES, :NUMLINES); END;
+
+NOTE: cannot fetch plan for SQL_ID: 9babjv8yq8ru3, CHILD_NUMBER: 1
+      Please verify value of SQL_ID and CHILD_NUMBER;
+      It could also be that the plan is no longer in cursor cache (check v$sql_plan)
+
+8 rows selected.
+
+SYS@FREE> COLUMN index_name FORMAT A20
+SYS@FREE> COLUMN columnas FORMAT A40
+SYS@FREE> SELECT i.index_name, LISTAGG(c.column_name, ', ') WITHIN GROUP (ORDER BY c.column_position) AS columnas, i.distinct_keys
+  2    FROM dba_indexes i JOIN dba_ind_columns c ON c.index_owner = i.owner AND c.index_name = i.index_name
+  3   WHERE i.owner = 'T6' AND i.table_name = 'PEDIDO' GROUP BY i.index_name, i.distinct_keys ORDER BY 1;
+
+INDEX_NAME           COLUMNAS                                 DISTINCT_KEYS
+-------------------- ---------------------------------------- -------------
+IX_T6_PED_CLIENTE    ID_CLIENTE                                      100816
+IX_T6_PED_CP         CODIGO_POSTAL                                    11000
+IX_T6_PED_ESTADO     ESTADO                                               4
+IX_T6_PED_FECHA      FECHA_PEDIDO                                    994048
+PK_T6_PEDIDO         ID_PEDIDO                                      1000000
+
+5 rows selected.
+
+SYS@FREE> COLUMN column_name FORMAT A14
+SYS@FREE> SELECT column_name, num_distinct, histogram FROM dba_tab_col_statistics
+  2   WHERE owner = 'T6' AND table_name = 'PEDIDO' AND column_name IN ('ESTADO', 'CANAL', 'FECHA_PEDIDO');
+
+COLUMN_NAME    NUM_DISTINCT HISTOGRAM
+-------------- ------------ ---------------
+FECHA_PEDIDO         994048 NONE
+ESTADO                    4 NONE
+CANAL                     3 NONE
+
+3 rows selected.
+
+SYS@FREE> PROMPT -- Lectura: TABLE ACCESS FULL con los tres filtros. El índice de ESTADO existe, pero solo con 4 valores y sin
+-- Lectura: TABLE ACCESS FULL con los tres filtros. El índice de ESTADO existe, pero solo con 4 valores y sin
+SYS@FREE> PROMPT -- histograma el optimizador estima 250 000 filas en P y lo descarta. Ningún índice combina estado, canal y fecha.
+-- histograma el optimizador estima 250 000 filas en P y lo descarta. Ningún índice combina estado, canal y fecha.
+SYS@FREE> PROMPT -- Propuesta: un índice (estado, canal, fecha_pedido). Primero las igualdades, el rango al final.
+-- Propuesta: un índice (estado, canal, fecha_pedido). Primero las igualdades, el rango al final.
+SYS@FREE> PROMPT -- Fíjate también en E-Rows (unas 25 000) frente a las 2 056 reales: sin histograma, la estimación es una media.
+-- Fíjate también en E-Rows (unas 25 000) frente a las 2 056 reales: sin histograma, la estimación es una media.
+SYS@FREE> EXIT
