@@ -41,29 +41,29 @@
 1. El lunes se utilizó el `PLAN_HASH_VALUE 1767728868`, con 194 lecturas por ejecución. El martes cambió al plan `2571571058`, con 5227 lecturas por ejecución. Tras cargar desde AWR la línea base aceptada, volvió el plan `1767728868` y bajó a 190 lecturas por ejecución (evidencias: `docs/bitacora/lab7/evidencia/casos/20261206T114653Z_C18_entender.txt`, `.../20261206T114745Z_C18_solucionar.txt`, `.../20261206T114815Z_C18_validar.txt`).
 2. La evolución comparó el plan nuevo con el plan base y no aceptó el nuevo porque no superó el criterio de beneficio. La línea base protege el plan probado aunque las estadísticas del martes sigan sin histograma. Queda pendiente corregir la causa raíz: recoger estadísticas con un `METHOD_OPT` que conserve el histograma de `ESTADO` y revisar las preferencias para que la tarea nocturna no lo elimine (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T114817Z_C18_observar.txt`).
 
-## Parte G · Incidente 1 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 1 · INC-605
+- **Síntoma (con números):** CESTA tenía 204100 filas reales, pero sus estadísticas indicaban 100; estaba marcada como STALE=YES y el informe no elegía correctamente el join.
+- **Playbook y pasos seguidos (herramientas y vistas):** PB-3 y RB-2; comprobé `t6 estad CESTA`, `DBA_TAB_STATISTICS` y `DBA_TAB_MODIFICATIONS`.
+- **Causa raíz:** estadísticas obsoletas y bloqueadas (`STATT=ALL`), por lo que la tarea automática no podía recogerlas.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** `DBMS_STATS.UNLOCK_TABLE_STATS`, `DBMS_STATS.GATHER_TABLE_STATS('T6','CESTA', no_invalidate=>FALSE)` y `DBMS_STATS.LOCK_TABLE_STATS`. Actualicé las estadísticas y volví a proteger la tabla de trabajo.
+- **Verificación (archivo de evidencia con todo OK):** `docs/bitacora/lab7/evidencia/incidentes/20261206T115632Z_INC-605_verificar.txt`.
+- **Prevención (qué evitaría que se repita):** comprobar `STALE_STATS` y desbloquear conscientemente antes de recoger; monitorizar tablas bloqueadas y documentar quién mantiene sus estadísticas.
 
-## Parte G · Incidente 2 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 2 · INC-609
+- **Síntoma (con números):** Los informes usaban áreas de trabajo manuales; el trigger imponía `SORT_AREA_SIZE=144 KB` en las sesiones nuevas de T6_APP.
+- **Playbook y pasos seguidos (herramientas y vistas):** PB-4 y RB-1; comprobé `t6 memoria`, `V$SQL_WORKAREA` y el trigger de logon.
+- **Causa raíz:** el trigger `T6.TRG_SESION_APLICACION` forzaba `WORKAREA_SIZE_POLICY=MANUAL`, aunque la PGA de la instancia tenía 512 MB.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** `DROP TRIGGER t6.trg_sesion_aplicacion;`. Eliminé la configuración heredada para que las sesiones nuevas usaran la PGA automática.
+- **Verificación (archivo de evidencia con todo OK):** `docs/bitacora/lab7/evidencia/incidentes/20261206T115742Z_INC-609_verificar.txt`.
+- **Prevención (qué evitaría que se repita):** no limitar memoria de trabajo con triggers de logon; revisar triggers activos y `WORKAREA_SIZE_POLICY` antes de aumentar `PGA_AGGREGATE_TARGET`.
 
-## Parte G · Incidente 3 · INC-6NN
-- **Síntoma (con números):**
-- **Playbook y pasos seguidos (herramientas y vistas):**
-- **Causa raíz:**
-- **Arreglo aplicado (órdenes exactas) y por qué ese:**
-- **Verificación (archivo de evidencia con todo OK):**
-- **Prevención (qué evitaría que se repita):**
+## Parte G · Incidente 3 · INC-610
+- **Síntoma (con números):** Varias pantallas cambiaron de plan a la vez; `optimizer_index_cost_adj` estaba en 6800 en FREEPDB1 en vez de su valor por defecto 100.
+- **Playbook y pasos seguidos (herramientas y vistas):** PB-3 y RB-1; comprobé `t6 salud`, `V$SYSTEM_PARAMETER` y `V$SPPARAMETER`.
+- **Causa raíz:** un ajuste común guardado en el SPFILE de la PDB hacía que los índices parecieran demasiado caros.
+- **Arreglo aplicado (órdenes exactas) y por qué ese:** `ALTER SYSTEM RESET optimizer_index_cost_adj SCOPE=BOTH` y `ALTER SYSTEM FLUSH SHARED_POOL`; eliminé el ajuste persistente y forcé nuevos planes.
+- **Verificación (archivo de evidencia con todo OK):** `docs/bitacora/lab7/evidencia/incidentes/20261206T115937Z_INC-610_verificar.txt`.
+- **Prevención (qué evitaría que se repita):** controlar cambios de parámetros con revisión, comparar `V$SYSTEM_PARAMETER`/`V$SPPARAMETER` y registrar cualquier cambio de configuración.
 
 ## Parte H · Reflexión
 1. De todo el laboratorio, ¿qué cambio dio más mejora por menos riesgo? Justifícalo con tus números.
