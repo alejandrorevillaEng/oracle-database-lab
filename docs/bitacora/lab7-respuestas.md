@@ -30,8 +30,8 @@
 2. Al intentar recoger estadísticas con la tabla bloqueada obtuve `ORA-20005: object statistics are locked`. Se desbloquea con `DBMS_STATS.UNLOCK_TABLE_STATS`; si fuera imprescindible recogerlas manteniendo el bloqueo, se usaría `DBMS_STATS.GATHER_TABLE_STATS(..., force=>TRUE)` como decisión consciente (evidencia: `docs/bitacora/lab7/evidencia/casos/20261203T171346Z_C13_observar.txt`).
 
 ## Parte E · C14 · El índice invisible
-1. Lecturas por apertura del panel antes y después. ¿Cómo probaste el índice sin que lo viera nadie más?
-2. Redo con el índice INVISIBLE y VISIBLE: ¿qué demuestra?
+1. Antes del índice, el panel hacía 5255 lecturas lógicas por apertura. Después hizo 118. Primero creé `IX_T6_C14_PEND` como INVISIBLE y lo probé solo en mi sesión con `OPTIMIZER_USE_INVISIBLE_INDEXES=TRUE`; la prueba usó `INDEX RANGE SCAN`. Después lo publiqué como VISIBLE (evidencias: `docs/bitacora/lab7/evidencia/casos/20261206T112748Z_C14_provocar.txt`, `.../20261206T112850Z_C14_validar.txt`).
+2. El cambio de 20000 pedidos generó 10403 KB de redo tanto con el índice INVISIBLE como VISIBLE, frente a 9008 KB sin mantenerlo. Esto demuestra que INVISIBLE solo evita que el optimizador lo use; el índice sigue manteniéndose durante los DML y tiene el mismo coste de escritura (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T112854Z_C14_observar.txt`).
 
 ## Parte F · C17 · INC-604 con AWR, ASH y ADDM
 1. SLI y SLO; p95 antes y después; instantáneas AWR que usaste.
