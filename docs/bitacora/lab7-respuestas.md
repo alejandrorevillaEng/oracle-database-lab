@@ -34,8 +34,8 @@
 2. El cambio de 20000 pedidos generó 10403 KB de redo tanto con el índice INVISIBLE como VISIBLE, frente a 9008 KB sin mantenerlo. Esto demuestra que INVISIBLE solo evita que el optimizador lo use; el índice sigue manteniéndose durante los DML y tiene el mismo coste de escritura (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T112854Z_C14_observar.txt`).
 
 ## Parte F · C17 · INC-604 con AWR, ASH y ADDM
-1. SLI y SLO; p95 antes y después; instantáneas AWR que usaste.
-2. ¿Qué dijeron ASH, AWR y ADDM, y qué no podían decirte? ¿Cuál fue el ÚNICO cambio?
+1. Definí como SLI las búsquedas por segundo y el p95, con SLO de p95 < 20 ms. En la línea base V1, el p95 fue 154.8 ms entre las instantáneas AWR 38 y 39, por lo que incumplía. Con la misma carga, V2 bajó a 1.03 ms y cumplió el SLO. Las lecturas bajaron de 5261 a 108 por ejecución (evidencias: `docs/bitacora/lab7/evidencia/casos/20261206T113339Z_C17_entender.txt`, `.../20261206T114054Z_C17_validar.txt`, `.../20261206T114059Z_C17_observar.txt`).
+2. ASH mostró el SQL de la web y esperas `ON CPU`/`resmgr:cpu quantum`; AWR identificó el SQL con más tiempo y ADDM cuantificó el SQL principal y la limitación de CPU. No podían explicar por sí solos que la causa concreta fuera la conversión implícita de tipos; eso se confirmó con el plan real y `filter(TO_NUMBER("CODIGO_POSTAL")=:B1)`. El único cambio fue desplegar `BUSCAR_CP_V2`, pasando el código postal como `VARCHAR2` mediante `TO_CHAR(:cp)`, sin cambiar índices ni estadísticas (evidencia: `docs/bitacora/lab7/evidencia/casos/20261206T113343Z_C17_diagnosticar.txt`).
 
 ## Parte F · C18 · SQL Plan Management
 1. PLAN_HASH_VALUE y lecturas del lunes, del martes y con la línea base.
