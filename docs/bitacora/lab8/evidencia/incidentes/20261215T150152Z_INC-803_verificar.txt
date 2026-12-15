@@ -1,0 +1,7 @@
+== EVIDENCIA alumno=E054 hora=2026-12-15T15:01:52Z origen=t8/INC-803_verificar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-12-15T15:00:05 scn=9786935
+== INC-803 · verificar · alumno E054 · semilla 54
+OK    Incidente INC-803 roto para E054 (semilla 54) el 2026-12-15 15:00 · baja de la cuenta 10154
+OK    índice que empieza por MOVIMIENTO.ID_CUENTA (la FK) (1)
+OK    sesiones esperando (enq: TX o TM) (0)
+OK    la cuenta 10154 está dada de baja (borrada) (0)

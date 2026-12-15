@@ -1,0 +1,4 @@
+== EVIDENCIA alumno=E054 hora=2026-12-15T15:02:03Z origen=t8/INC-805_romper
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-12-15T15:00:05 scn=9787146
+== INC-805 · romper · alumno E054 · semilla 54
+Roto: la carga masiva (UPDATE movimiento SET relleno = REVERSE(relleno), en una transacción) falla.

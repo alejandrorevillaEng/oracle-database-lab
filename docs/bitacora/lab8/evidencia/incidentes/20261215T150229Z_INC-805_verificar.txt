@@ -1,0 +1,6 @@
+== EVIDENCIA alumno=E054 hora=2026-12-15T15:02:29Z origen=t8/INC-805_verificar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-12-15T15:00:05 scn=9787280
+== INC-805 · verificar · alumno E054 · semilla 54
+OK    Incidente INC-805 roto para E054 (semilla 54) el 2026-12-15 15:02 · undo de 10 MB fijo
+FALLO la carga sigue fallando: ORA-30036
+FALLO el undo de la PDB puede crecer (AUTOEXTENSIBLE): hay '0', se esperaba '1'
