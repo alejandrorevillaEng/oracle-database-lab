@@ -1,0 +1,12 @@
+== EVIDENCIA alumno=E054  origen=t8/C12_provocar
+== EVIDENCIA 
+
+==================== C12 · provocar · un cambio confirmado, otro pendiente y SHUTDOWN ABORT ====================
+  3.0  S1  | SQL> UPDATE cuenta SET saldo = 1111 WHERE id_cuenta = 1;
+  3.0  S1  | 1 row updated.
+  3.0  S1  | SQL> COMMIT;
+  3.0  S1  | Commit complete.
+  6.3       -- La cuenta 2 = 2222 está en la caché (y su redo, quizá ya en disco), pero NO confirmada
+  6.3       -- SHUTDOWN ABORT: la instancia muere sin checkpoint, sin cerrar ficheros y sin deshacer nada
+  6.8  DBA | ORACLE instance shut down.
+  6.9       -- Siguiente fase: caso8 C12 entender (la instancia está PARADA: es lo esperado)
