@@ -1,0 +1,9 @@
+== EVIDENCIA alumno=E054 hora=2026-12-15T14:57:00Z origen=t8/C02_validar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-12-15T14:53:42 scn=8778962
+
+==================== C02 · validar · repetir el lote cruzado con el procedimiento corregido ====================
+OK    ORA-00060 en el lote cruzado (0)
+OK    transferencias del lote con resultado OK (2)
+OK    saldo de la cuenta 201 (1000 - 10 + 20) (1010)
+OK    saldo de la cuenta 202 (1000 + 10 - 20) (990)
+OK    el procedimiento bloquea en orden (FOR UPDATE con ORDER BY) (1)
