@@ -1,0 +1,13 @@
+== EVIDENCIA alumno=E054 hora=2026-12-15T14:58:20Z origen=t8/C09_validar
+== EVIDENCIA contenedor=947e1f1ca7d8 dbid=1509902213 arranque=2026-12-15T14:53:42 scn=8779361
+
+SYS@FREE> ALTER SESSION SET CONTAINER = FREEPDB1;
+
+Session altered.
+
+SYS@FREE> SET ECHO OFF HEADING OFF FEEDBACK OFF
+
+OK    PAGO_PENDIENTE.ESTADO es VARCHAR2(12) (se espera 12)
+
+OK    sesiones con PAGO_PENDIENTE bloqueada: 0
+SYS@FREE> Disconnected from Oracle AI Database 26ai Free Release 23.26.3.0.0 - Develop, Learn, and Run for Free
